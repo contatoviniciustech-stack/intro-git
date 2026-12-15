@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git e GitHub na prática · Vinicius Correia Tech</title>
+<style>
+/* Identidade e estrutura do deck */
+:root{color-scheme:dark;--bg:#151515;--card:#202020;--line:#41403d;--ink:#f5f2eb;--muted:#bcbab5;--accent:#fa4200;--paper:#f1eee5;--blue:#2857b9;--green:#187048;--sans:Sora,"Segoe UI",Arial,sans-serif;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffad70;outline-offset:3px}button:disabled{opacity:.34;cursor:default}
+.deck{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 clamp(12px,4.7vw,88px);max-width:2000px;margin:auto}
+header,footer,.row,.window,.filebar,.tools,.controls{display:flex;align-items:center}.row,header,footer,.window,.filebar{justify-content:space-between;gap:12px}
+header{height:clamp(42px,7.5vh,82px);border-bottom:1px solid var(--line);font-size:clamp(.76rem,1.35vw,1.2rem)}.brand{font-weight:750;letter-spacing:-.035em;display:flex;align-items:center;gap:.6em}.mark{display:inline-grid;place-content:center;width:1.85em;height:1.85em;background:var(--accent);color:#111;font:900 1em var(--mono)}.series,.counter,.meta,.command,.window,.filebar,.caption{font-family:var(--mono)}.series,.counter,.meta,.caption,.filebar,.window{font-size:clamp(.66rem,1.1vw,1rem)}.series,.caption,.counter{color:var(--muted)}
+.stage{position:relative;min-height:0}.slide{display:none;height:100%;max-width:1420px;margin:auto}.slide.active{display:flex;flex-direction:column;justify-content:center;gap:clamp(9px,2.1vh,26px);animation:enter .24s ease-out}
+@keyframes enter{from{opacity:0;transform:translateX(9px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3,p,pre{margin:0}h1,h2{font-size:clamp(2rem,min(5.4vw,7.8vh),6.6rem);letter-spacing:-.062em;line-height:1.04;font-weight:750;text-wrap:balance}h2 em,h1 em{color:#ff6536;font-style:normal}.copy{font-size:clamp(.94rem,1.65vw,1.65rem);line-height:1.4;color:var(--muted);max-width:58ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(10px,2.6vw,46px);align-items:stretch}.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.panel,.browser,.terminal{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--card)}.panel{padding:clamp(14px,2.5vw,42px);display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.5vh,20px)}.meta{letter-spacing:.065em;text-transform:uppercase;color:#c3c0ba}.panel h3,.quote{font-size:clamp(1.2rem,2.8vw,3rem);line-height:1.16;letter-spacing:-.04em;font-weight:620}.quote{max-width:22ch}.tools,.controls{gap:8px;flex-wrap:wrap}
+button{background:#292826;color:var(--ink);border:1px solid #55534e;border-radius:5px;padding:.55em .85em;font-size:clamp(.78rem,1.2vw,1.12rem);font-weight:600;line-height:1.2}button.action{background:var(--accent);color:#17120f;border-color:var(--accent)}button:hover:enabled{filter:brightness(1.16)}.tools{min-height:1.7rem}
+.window,.filebar{padding:.6em 1em;border-bottom:1px solid var(--line);background:#272725;color:#d5d3cc}.window span:last-child,.filebar span:last-child{text-align:right}
+.site{background:var(--paper);color:#151915;padding:clamp(12px,2.2vw,34px);position:relative;isolation:isolate;min-height:clamp(150px,29vh,370px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(6px,1.3vh,17px)}
+.site:after{content:"";z-index:-1;position:absolute;right:-9%;top:10%;width:45%;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(129deg,transparent 0 8px,#aaa894 9px 11px,transparent 12px 16px);opacity:.55}
+.site .meta{color:#545649}.site h3{font:italic 600 clamp(1.7rem,min(4.4vw,6.2vh),5.4rem)/1.02 Georgia,serif;letter-spacing:-.065em;max-width:13ch}.site p{font-size:clamp(.83rem,1.35vw,1.4rem)}.contact{display:inline-block;cursor:pointer;border:0;border-radius:5px;padding:.57em 1em;background:var(--blue);color:white;text-decoration:none;font:650 clamp(.85rem,1.5vw,1.4rem) var(--sans)}.contact.green{background:var(--green)}.site button.back{background:#e4e1d6;color:#171915;border:1px solid #949486}
+.command,pre,code{font-family:var(--mono)}.command{font-size:clamp(.91rem,1.65vw,1.65rem);overflow-wrap:anywhere}.command:before{content:"$ ";color:#ff784a}
+.terminal .command,.terminal .output,.diffrow{padding:clamp(9px,1.6vw,24px)}.terminal .command{background:#1b1b1b;border-bottom:1px solid var(--line)}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font-size:clamp(.86rem,1.55vw,1.52rem)}
+.diffrow{font:500 clamp(.88rem,1.85vw,2rem)/1.48 var(--mono);display:flex;gap:.7em;align-items:baseline;overflow-wrap:anywhere}.diffrow code{min-width:0}.diffrow.del{background:#332829}.diffrow.ins{background:#22332b}.sign{font-weight:800;color:#df9a8f}.ins .sign{color:#8fd4a4}mark{color:inherit;background:transparent}.focus{color:#fff4c9;background:#65542e;border-bottom:2px solid #f8cf75}.result{font-size:clamp(.87rem,1.4vw,1.3rem);color:#d7d4cd;line-height:1.35}.cards .panel{justify-content:flex-start}.chip{display:inline-block;background:#33312f;padding:.22em .5em;border-radius:4px;color:#e4e1da;font-family:var(--mono);font-size:.8em}.swatch{width:.8em;height:.8em;border-radius:100%;display:inline-block;margin-right:.34em;background:var(--blue)}.swatch.green{background:var(--green)}.bigcode{font:600 clamp(1.1rem,2.4vw,2.4rem) var(--mono);letter-spacing:-.05em;overflow-wrap:anywhere}.end{border-left:4px solid var(--accent);padding:1em 1.5em;background:#232221;width:fit-content}.end strong{display:block;margin-top:.4em;font-size:clamp(1rem,2.1vw,2rem)}
+.terminal .annotated{padding:clamp(6px,1.25vh,16px) clamp(9px,1.6vw,24px);line-height:1.32}.annotated code{white-space:nowrap}.annotation{font:400 clamp(.85rem,1.28vw,1.25rem)/1.4 var(--sans);color:var(--muted)}
+footer{border-top:1px solid var(--line);min-height:clamp(46px,8vh,76px);position:relative}.progress{position:absolute;top:-2px;left:0;height:3px;background:var(--accent);transition:width .2s}.controls{flex-wrap:nowrap}footer button{background:transparent;padding:.42em .68em}.counter strong{color:var(--ink)}.controls button.nav{font-size:1.05rem}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:680px){.grid,.equal{grid-template-columns:1fr}.slide.active{gap:10px}.site{min-height:134px}.panel{padding:12px;gap:7px}.site h3{max-width:none}.cards .panel{gap:5px}.counter{white-space:nowrap}.series{font-size:.65rem}.controls{gap:4px}.terminal .command,.terminal .output,.diffrow{padding:9px}.deck{padding-inline:12px}.site:after{width:36%}.copy{font-size:.92rem}}
+@media(max-height:540px) and (min-width:681px){header{height:32px}footer{min-height:36px}.site{min-height:112px;padding:10px 18px}.slide.active{gap:6px}.panel{padding:12px}.diffrow,.terminal .command,.terminal .output{padding:6px 13px}h1,h2{font-size:min(5vw,7vh)}}
+@media(max-width:680px) and (max-height:650px){header{height:30px}footer{min-height:37px}.slide.active{gap:5px}.grid{gap:5px}.site{min-height:96px;padding:7px 12px;gap:4px}.site h3{font-size:1.45rem}.panel{padding:7px 10px;gap:3px}.window,.filebar{padding:.3em .8em}h1,h2{font-size:1.65rem}.diffrow,.terminal .command,.terminal .output{padding:5px 9px}.controls button{font-size:.74rem}.series{display:none}}
+.panel a[download]{color:#ff996e;text-underline-offset:.15em}.filebar span{overflow-wrap:anywhere}.guide{color:#ff9a72;font-weight:650;overflow-wrap:anywhere}.git-red{color:#ff8787}.git-green{color:#81df9c}.git-hash{color:#efd080}.branch-map{margin:0;min-width:0;padding:clamp(10px,2vw,30px);border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;justify-content:center;gap:.5em}.branch-map svg{display:block;width:100%;max-height:25vh}.map-name{fill:#a9c6ff;font:700 23px var(--mono)}.map-current{fill:#ff986f}.map-detail{fill:var(--muted);font:15px var(--sans)}.branch-map figcaption{color:var(--ink);font-size:clamp(.88rem,1.4vw,1.35rem);line-height:1.4}
+@media(max-width:680px){.branch-map svg{max-height:17vh}}
+.branch-snippet{margin-top:clamp(6px,1.5vh,16px);padding:clamp(7px,1.3vh,16px);background:var(--card);border:1px solid var(--line);border-radius:8px}.branch-snippet label{display:block;margin-bottom:.45em;font-size:clamp(.8rem,1.25vw,1.15rem)}.branch-snippet div{display:flex;flex-wrap:wrap;gap:6px}.branch-snippet input{min-width:0;flex:1 1 26ch;background:#171717;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:.45em;font:clamp(.78rem,1.35vw,1.25rem) var(--mono)}
+</style>
+</head>
+<body>
+<div class="deck">
+<header><div class="brand"><span class="mark" aria-hidden="true">V/</span>Vinicius Correia Tech</div><span class="series">Git e GitHub na prática</span></header>
+<main class="stage" aria-label="Apresentação de Git e GitHub">
+<!-- O palco de cada cena é independente para permitir ensaios fora de ordem. -->
+<section class="slide active" aria-label="Era só mudar a cor."><h1>Era só mudar <em>a cor.</em></h1><div id="scene0"></div></section>
+<section class="slide" aria-label="Configurar o Git"><h2>Preparar o <em>Git.</em></h2><div id="scene1"></div></section><section class="slide" aria-label="Criar um repositório."><h2>Criar um <em>repositório.</em></h2><div id="scene2"></div></section><section class="slide" aria-label="Clonar o projeto"><h2>Clonar o <em>projeto.</em></h2><div id="scene3"></div></section>
+<section class="slide" aria-label="Adicionar os arquivos"><h2>Adicionar os <em>arquivos.</em></h2><div id="scene4"></div></section>
+<section class="slide" aria-label="Abrir uma branch."><h2>Abrir uma <em>branch.</em></h2><div id="scene5"></div></section>
+<section class="slide" aria-label="Onde foi parar o link?"><h2>Onde foi parar <em>o link?</em></h2><div id="scene6"></div></section>
+<section class="slide" aria-label="Do add ao commit."><h2>Do <em>add</em> ao commit.</h2><div id="scene7"></div></section>
+<section class="slide" aria-label="Enviar a branch."><h2>Enviar a <em>branch.</em></h2><div id="scene8"></div></section>
+<section class="slide" aria-label="Abrir um pull request."><h2>Abrir um <em>pull request.</em></h2><div id="scene9"></div></section>
+<section class="slide" aria-label="Merge na main."><h2>Merge na <em>main.</em></h2><div id="scene10"></div></section>
+<section class="slide" aria-label="O próximo vídeo"><h2>Por que o Linus<br>criou o <em>Git?</em></h2><p class="copy">A equipe do Linux já usava o BitKeeper.</p><div class="end"><span class="meta">Próximo vídeo do canal</span><strong>O Dia em que Linus Torvalds Humilhou o BitKeeper</strong></div></section>
+</main>
+<footer><div id="progress" class="progress"></div><span id="counter" class="counter" aria-live="polite"></span><nav class="controls" aria-label="Controles da apresentação"><button id="reset" title="Reiniciar cena (R)">Reiniciar</button><button id="full" title="Tela cheia (F)">Tela cheia</button><button class="nav" id="prev" aria-label="Slide anterior" title="Anterior (←)">←</button><button class="nav" id="next" aria-label="Próximo slide" title="Próximo (→)">→</button></nav></footer>
+</div>
+<script>
+'use strict';
+// Estados e navegação. O avanço de slide nunca executa um comando da demonstração.
+const slides = [...document.querySelectorAll('.slide')];
+const steps = slides.map(() => 0);
+const contacts = slides.map(() => false);
+let current = 0;
+const el = id => document.getElementById(id);
+const wrap = (inside, controls='') => '<div class="slidebody">'+inside+'</div>'+(controls?'<div class="tools" style="margin-top:clamp(6px,1.5vh,18px)">'+controls+'</div>':'');
+const action = label => '<button class="action" data-op="step">'+label+'</button>';
+const caption = text => '<span class="caption">'+text+'</span>';
+const command = text => '<div class="command">'+text+'</div>';
+function annotatedCommand(cmd, description){
+  return '<div class="command annotated"><code>'+cmd+'</code> <span class="annotation">('+description+')</span></div>';
+}
+function note(label, content, extra=''){
+  return '<aside class="panel"><span class="meta">'+label+'</span><p class="quote">'+content+'</p>'+extra+'</aside>';
+}
+function terminal(title,body){
+  if(title==='teste-visual')title='intro-git · teste-visual';
+  return '<div class="terminal"><div class="filebar"><span>'+title+'</span><span>PowerShell · simulação</span></div>'+body+'</div>';
+}
+// Site demonstrado. O link quebrado perde de fato o atributo href.
+function site(color, works, label='Site local'){
+  const opened=contacts[current];
+  const link='<a class="contact '+(color==='verde'?'green':'')+'" '+(works?'href="#contato" data-op="contact"':'')+'>Fale comigo</a>';
+  const body=opened?'<h3>Contato</h3><p>Vamos conversar sobre seu projeto.</p><button class="back" data-op="back">← Voltar ao site</button>':'<h3>Design para a web.</h3>'+link;
+  return '<div class="browser"><div class="window"><span>'+label+' · simulação</span><span>'+(opened?'contato.html':'index.html')+'</span></div><div class="site"><span class="meta">Estúdio Linha</span>'+body+'</div></div>';
+}
+function diff(fixed,focus){
+  const paint=(txt,on)=>on?'<mark class="focus">'+txt+'</mark>':txt;
+  function line(old){
+    const color=old?'azul':'verde';
+    const href=old||fixed?' '+paint('href="contato.html"',focus==='href'):'';
+    return '<div class="diffrow '+(old?'del':'ins')+'"><b class="sign">'+(old?'−':'+')+'</b><code>&lt;a class="botao '+paint(color,focus==='color')+'"'+href+'&gt;Fale comigo&lt;/a&gt;</code></div>';
+  }
+  return line(true)+line(false);
+}
+const branch = 'teste-visual';
+const title = 'Muda a cor do botão de contato para verde';
+const output = value => '<pre class="output">'+value+'</pre>';
+const git = (context, cmd, result) => terminal(context, command(cmd)+output(result));
+function github(tab, body) {
+  return '<div class="terminal"><div class="filebar"><span>GitHub · simulação</span><span>'+tab+'</span></div><div class="panel">'+body+'</div></div>';
+}
+function field(label,value) {
+  return '<div><span class="meta">'+label+'</span><p class="bigcode">'+value+'</p></div>';
+}
+const branches = '<div class="tools"><span class="chip">base: main</span> ← <span class="chip">compare: teste-visual</span></div>';
+const greenButton = '<a class="botao verde">Fale comigo</a>';
+const downloads='<p><a download="site-exemplo.zip" href="data:application/zip;base64,UEsDBBQAAAAIAPFKhF2DhcIyeAEAAB4CAAAKAAAAaW5kZXguaHRtbFVSy67TMBDd5yuM75YkTaC3Ja8FAiQkVvzBxJ4mo+vYkT1tGqp+EmskltwfQ74tCFajeZ45c6Z5pZ3idUYx8mS6pIlGGLBDK2dO33+VMYagu6SZkEGoEXxAbuWRD+le/glbmLCVJ8Jldp6lUM4yWm7lQprHVuOJFKYvzmtBlpjApEGBwbaIQ5jYYPfZPn9X5MSvH+Jj4Oefmpz4QnaEJr8VJE3g1WDXO71eDs5yVW7mswhrYJzSI9U9qKfBu6PV1cOhQMRtrZxxvnooN+WbclPPoDXZodqdlmvWOwZ30RRmA2tF1pDFtDdOPd27lpEY//Zkj1ucRIFT3Tuv0aceNB1D9Tifa8YzpxqV88DkbGWdxWsG347m8u9O5X67699dsxN6jf9liv1u83Z/bfIbw6TJ72ePXOOZgWzUoug+YKDBihk8CBAL9lmTj0WXNCCUgRBa+cJLRHApRo+HVkY9gF0W5ZXdJzAolJtocE0OEes+Pb+D5bdv+A1QSwMEFAAAAAgA8UqEXRa384J8AQAAKwIAAAwAAABjb250YXRvLmh0bWxVUk2Tk0AQvfMrRvYqENBsIgwctLx58rD3humEdodpaqYhwVR+l1Ue9Y9ZbLKWnrr68/V73fqN4U6WEVUvg20ivRplwR3reJTk49d4jSGYJtIDCqiuBx9Q6niSQ7KPX8MOBqzjmfA0spdYdewEndTxiYz0tcGZOkxenLeKHAmBTUIHFut8HSIkFptP7ASE1a8f6nOQ3z8NsfpCrged3QoiHWSx2LRslsuBnZTFZjyrsATBIZmoaqF7PnqenCkfDjkibquOLfvyodgU74pNNYIx5I7lbj5d05YF+GIojBaWkpwlh0lruXu+d516Evzbkz5ucVA5DlXL3qBPPBiaQvk4nivBsyQGO/YgxK507PCawvfJXv7dqdhvd+2HazqjN/hfJt/vNu/3V53dGEY6u8u+cl1lBnLrLfJXlXTW502kx+YJBg6r4jP6AF4Fbj2qgJMaPX9D4VRnYxNpUL3HQx2TM3hO10PHzRNbAa+AVSBBncEKfIfK7sjZ7TX+AFBLAQIUABQAAAAIAPFKhF2DhcIyeAEAAB4CAAAKAAAAAAAAAAAAAAAAAAAAAABpbmRleC5odG1sUEsBAhQAFAAAAAgA8UqEXRa384J8AQAAKwIAAAwAAAAAAAAAAAAAAAAAoAEAAGNvbnRhdG8uaHRtbFBLBQYAAAAAAgACAHIAAABGAwAAAAA=">Baixar os dois arquivos (.zip)</a></p>';
+function statusPanel(state) {
+  const states = {
+    modified: 'Changes not staged for commit:\n  <span class="git-red">modified:   index.html</span>\n\nno changes added to commit',
+    staged: 'Changes to be committed:\n  <span class="git-green">modified:   index.html</span>',
+    clean: 'nothing to commit, working tree clean'
+  };
+  return terminal(branch,command('git status')+output('On branch teste-visual\n\n'+states[state]));
+}
+function branchDiagram(step) {
+  const forked = step >= 1;
+  const edited = step === 2;
+  const description = [
+    'A main aponta para o commit que contém o botão azul.',
+    'main e teste-visual apontam para o mesmo commit. Agora você está na teste-visual.',
+    'O botão ficou verde nos arquivos locais. As duas branches ainda apontam para o mesmo commit.'
+  ][step];
+  return `<figure class="branch-map"><svg viewBox="0 0 420 163" role="img" aria-label="${description}">
+    <g fill="none" stroke-width="4" stroke-linecap="round">
+      <path d="M32 52 H204" stroke="#83abff"/>
+      ${forked ? '<path d="M83 52 C120 52 128 120 170 120 H204" stroke="#ff986f"/>' : ''}
+    </g>
+    <circle cx="83" cy="52" r="8" fill="#83abff" stroke="#202020" stroke-width="3"/>
+    <text x="83" y="29" text-anchor="middle" class="map-detail">commit do site</text>
+    <text x="219" y="56" class="map-name">main</text>
+    <text x="219" y="78" class="map-detail">${forked ? 'botão azul' : 'branch atual · botão azul'}</text>
+    ${forked ? '<text x="219" y="123" class="map-name map-current">teste-visual</text><text x="219" y="145" class="map-detail">branch atual</text>' : ''}
+  </svg><figcaption>${description}</figcaption></figure>`;
+}
+const renderers = [
+  s => wrap('<div class="grid">'+site(s?'verde':'azul',!s)+note('Pedido ao Claude','“Troque o botão de azul para verde.”',caption(s?'Alteração aplicada':'Versão original'))+'</div>',s?caption('Teste o clique no botão verde.'):action('Aplicar alteração do Claude')),
+  s => {
+    const guide='<a class="guide" target="_blank" rel="noopener" href="https://docs.github.com/pt/get-started/git-basics/set-up-git">Abrir guia oficial de configuração do Git ↗</a>';
+    const panels=[
+      note('Antes de gravar','Configurar o Git é rápido.',guide),
+      terminal('PowerShell · Video git',command('git --version')+output('git version 2.x (exemplo)')+command('git config --get user.name')+output('Pessoa Exemplo')+command('git config --get user.email')+output('dev@example.com')),
+      note('Navegador · GitHub','Entre na sua conta.',guide)
+    ];
+    return wrap(panels[s],s<2?action(['Conferir o Git no PowerShell','Ir ao GitHub'][s]):'');
+  },
+  s => {
+    const panels=[
+      github('Página inicial',field('Menu superior direito','+ → New repository')+'<a class="guide" target="_blank" rel="noopener" href="https://github.com/new">Abrir github.com/new ↗</a>'),
+      github('New repository',field('Owner / Repository name','Sua conta / intro-git')+'<p>◉ Private　 ☑ Add README</p>'),
+      github('intro-git → Code → main',field('Raiz do repositório','README.md'))
+    ];
+    return wrap(panels[s],s<2?action(['New repository','Create repository'][s]):'');
+  },
+  s => {
+    const panels=[
+      github('intro-git → Code → HTTPS',field('Copie a URL do seu repositório','https://github.com/SEU-USUARIO/intro-git.git')),
+      terminal('PowerShell · Video git',command('git clone https://github.com/SEU-USUARIO/intro-git.git')),
+      terminal('PowerShell · Video git',command('cd intro-git'))
+    ];
+    return wrap(panels[s],s<2?action(['Clonar o projeto','Entrar na pasta clonada'][s]):'');
+  },
+  s => wrap(s
+    ? terminal('PowerShell · Video git/intro-git',annotatedCommand('git status','mostra o estado dos arquivos: untracked = novo, ainda sem rastreamento; modified = alterado; staged = alteração preparada para o commit. Working tree clean indica que não há mudanças pendentes.')
+        +annotatedCommand('git add .','coloca no stage as mudanças da pasta atual e das subpastas para o próximo commit')
+        +annotatedCommand('git commit -m "primeiro commit"','registra no histórico local o que está no stage, com a mensagem “primeiro commit”')
+        +annotatedCommand('git push','envia os commits locais para a branch remota no GitHub'))
+    : note('Video git/intro-git','Extraia index.html e contato.html na pasta clonada.',downloads),
+    s?'':action('Mostrar comandos')),
+  s => {
+    const demo = [
+      note('PowerShell · Video git/intro-git','A cópia local está na main.',caption('Crie uma branch antes de editar o index.html.')),
+      git(branch,'git switch -c teste-visual','Branch criada a partir de main.'),
+      site('verde',false)
+    ];
+    const controls = s < 2 ? action(s ? 'Ir ao editor e alterar o botão' : 'Criar e entrar em teste-visual')
+      : caption('Clique no botão para reproduzir a falha.');
+    const snippet = s === 1
+      ? '<div class="branch-snippet"><label for="branch-code">Substitua a linha do botão em <code>index.html</code></label><div><input id="branch-code" readonly><button data-op="copy" type="button">Copiar código</button></div></div>'
+      : '';
+    return wrap('<div class="grid equal">'+branchDiagram(s)+demo[s]+'</div>'+snippet,controls);
+  },
+  s => {
+    const panels=[
+      statusPanel('modified'),
+      terminal(branch,command('git diff -- index.html')+diff(false,'color')),
+      terminal(branch,command('git diff -- index.html')+diff(false,'href')),
+      terminal(branch,command('git diff -- index.html')+diff(true,'href')),
+      '<div class="grid">'+site('verde',true)+note('Teste local','O contato abre?',caption('Endereço restaurado na branch.'))+'</div>'
+    ];
+    return wrap(panels[s],s<4?action(['Abrir diff','Conferir o endereço','No editor: restaurar o link','No navegador: testar'][s]):caption('Teste o clique antes de selecionar a alteração.'));
+  },
+  s => {
+    const panels=[
+      statusPanel('modified'),
+      git(branch,'git add index.html',''),
+      statusPanel('staged'),
+      terminal(branch,command('git diff --staged')+diff(true,'color')),
+      git(branch,'git commit -m "'+title+'"','[teste-visual 7ec2a01] '+title+'\n 1 file changed, 1 insertion(+), 1 deletion(-)'),
+      statusPanel('clean'),
+      terminal(branch,command('git log')+output('<span class="git-hash">commit 7ec2a01453db6aa12485725a9edd830cf65de115</span> (HEAD → teste-visual)\nAuthor: Pessoa Exemplo &lt;dev@example.com&gt;\nDate:   Thu Dec 3 10:00:00 2026 -0300\n\n    '+title))
+    ];
+    const hint=['Vermelho · arquivo editado na área de trabalho.','O add selecionou a versão atual do arquivo.','Verde · versão preparada para o próximo commit.','Compare a seleção antes de registrar.','O commit foi criado na branch local.','Área de trabalho limpa · todas as alterações deste exemplo foram registradas.','Trecho do histórico simulado. Se abrir um paginador, pressione Q para sair.'];
+    const buttons=['Executar git add','Ver git status','Conferir com git diff --staged','Fazer o commit','Ver git status novamente','Abrir git log'];
+    return wrap(panels[s],(s<buttons.length?action(buttons[s]):'')+caption(hint[s]));
+  },
+  s => wrap(s===0?note('PowerShell · intro-git','O commit está na teste-visual.',caption('Agora envie essa branch ao GitHub.')):
+    s===1?git(branch,'git push -u origin teste-visual','Nova branch remota: origin/teste-visual'):
+    github('intro-git · branches','<div class="grid equal">'+field('main · versão principal','botao azul')+field('teste-visual · enviada','botao verde')+'</div>'),
+    s<2?action(s?'Ver branches no GitHub':'Executar push da branch'):caption('A main ainda guarda a versão azul.')),
+  s => {
+    const panels=[
+      github('intro-git','<p class="quote">A branch teste-visual recebeu um push.</p>'),
+      github('Open a pull request',branches+field('Título',title)+'<p class="result">Teste: cliquei em “Fale comigo” e abriu a página Contato.</p>'),
+      github('Pull requests / #1','<span class="meta">Open · PR #1</span><p class="quote">'+title+'</p>'+branches),
+      '<div class="terminal"><div class="filebar"><span>GitHub · simulação</span><span>Files changed · index.html</span></div>'+diff(true,'href')+'</div>'
+    ];
+    return wrap(panels[s],s<3?action(['Compare &amp; pull request','Create pull request','Files changed'][s]):caption('Revisão: a cor muda e o destino do clique permanece.'));
+  },
+  s => {
+    const panels=[
+      github('PR #1 · Conversation',branches+'<p class="quote">Mudança revisada</p><p class="result">Sem conflitos com a main.</p>'),
+      github('PR #1 · Confirmar merge',field('Destino','main')+'<p>Integrar os commits da teste-visual.</p>'),
+      github('PR #1 · Merged',field('main · index.html','class="botao verde"')+'<code>href="contato.html"</code>'),
+      git('intro-git · local','git switch main','Branch local: main · botão azul'),
+      git('main · local','git pull --ff-only','main atualizada · botão verde'),
+      '<div class="grid">'+site('verde',true)+note('main local','Revisão concluída.',caption('Versão recebida do GitHub.'))+'</div>'
+    ];
+    return wrap(panels[s],s<5?action(['Merge pull request','Confirm merge','Voltar à main local','Atualizar a cópia local','Abrir o site local'][s]):caption('Clique em “Fale comigo” para conferir.'));
+  }
+];
+function render(){
+  const scene=el('scene'+current);
+  if(scene)scene.innerHTML=renderers[current](steps[current]);
+  const snippet = el('branch-code');
+  if(snippet) snippet.value=greenButton;
+  el('counter').innerHTML='<strong>'+String(current+1).padStart(2,'0')+'</strong> / '+String(slides.length).padStart(2,'0');
+  el('progress').style.width=(current+1)/slides.length*100+'%';
+  el('prev').disabled=current===0;el('next').disabled=current===slides.length-1;el('reset').disabled=!scene;
+}
+function move(delta){
+  const target=Math.max(0,Math.min(slides.length-1,current+delta));
+  if(target===current)return;
+  slides[current].classList.remove('active');current=target;slides[current].classList.add('active');render();
+}
+function reset(){steps[current]=0;contacts[current]=false;render()}
+async function fullscreen(){
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+  catch{el('full').textContent='Use F11'}
+}
+document.addEventListener('fullscreenchange',()=>{el('full').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia'});
+document.querySelector('.stage').addEventListener('click',async e=>{
+  const control=e.target.closest('[data-op]');if(!control)return;
+  e.preventDefault();
+  if(control.dataset.op==='copy'){
+    const snippet=el('branch-code');
+    try {
+      await navigator.clipboard.writeText(snippet.value);
+      control.textContent='Copiado';
+    } catch {
+      snippet.focus();
+      snippet.select();
+      control.textContent=document.execCommand('copy')?'Copiado':'Use Ctrl+C';
+    }
+    return;
+  }
+  if(control.dataset.op==='step'){steps[current]++;contacts[current]=false}
+  else contacts[current]=control.dataset.op==='contact';
+  render();
+  const nextControl=slides[current].querySelector('[data-op="step"],[data-op="back"],[data-op="contact"]');
+  if(e.detail===0)(nextControl||el('next')).focus();
+});
+el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);el('reset').onclick=reset;el('full').onclick=fullscreen;
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+  if(e.key.toLowerCase()==='r')reset();if(e.key.toLowerCase()==='f')fullscreen();
+});
+render();
+</script>
+</body>
+</html>
